@@ -1,0 +1,156 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肺炎辅助问诊</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f6;color:#18364b;font:15px/1.7 "Microsoft YaHei",sans-serif}header{background:white;border-bottom:1px solid #dee6e9}nav,main{width:min(1140px,94%);margin:auto}nav,.row{display:flex;align-items:center;gap:10px}nav{height:72px}b,h2{font-size:18px;margin:0}small,footer,#status,#note{color:#526d79;font-size:13px}#status{margin-left:auto}button{cursor:pointer;font:inherit;color:#086e68;background:white;border:1px solid #ccdfdf;padding:7px 13px;border-radius:9px}button:hover{filter:brightness(.95)}button:disabled{opacity:.5;cursor:default}.solid{background:#006e66;color:white;border:0}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px}section,aside,dialog{background:white;border:1px solid #dde6e9;border-radius:17px;padding:20px;min-width:0}section{display:flex;flex-direction:column}h1{font-size:26px;margin:20px 0 0}p{margin:4px 0 18px}.row{justify-content:space-between;flex-wrap:wrap}span{font-size:13px;color:#076859;background:#e0f4ee;border-radius:6px;padding:2px 9px}#log{height:40vh;min-height:270px;overflow:auto;padding:16px 4px;flex:1 0 auto;max-height:56vh}.bubble{background:#edf4f7;padding:12px 16px;border-radius:3px 16px 16px;max-width:88%;width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 15px}.me{background:#086f68;color:white;margin-left:auto;border-radius:16px 3px 16px 16px}.warn{background:#fff0ec;color:#962e15}textarea,input{font:inherit;color:inherit;width:100%;border:1px solid #d4e2e5;border-radius:9px;padding:9px;resize:vertical}textarea{margin:10px 0}label{display:block;font-size:13px;margin:9px 0}input{display:block;font-size:14px;padding:7px 9px;margin-top:3px}progress{width:100%;accent-color:#0c8276;height:9px}aside button{width:100%;margin-top:8px}footer{padding:15px 0}a{color:#00736a}dialog{width:min(570px,95%)}dialog::backdrop{background:#13324077}pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}@media(max-width:780px){.grid{display:block}nav b{font-size:14px}nav{gap:4px}#status{font-size:11px}aside{margin-top:12px}section,aside{padding:13px}h1{font-size:22px}#log{max-height:42vh}button{padding:7px}}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-top:10px}#fields label{margin:0;min-width:0}#fields label:first-child{grid-column:1/-1}#fields small{color:#956027;float:right;font-size:12px}input.fresh{border-color:#58aa97;background:#f0fbf8}details{color:#24574f;background:#eef7f4;font-size:13px;border-radius:9px;padding:8px 12px;margin-top:8px}summary{cursor:pointer;font-weight:600}details div{margin:6px 0}#note{color:#934e1d}#stage{max-width:100%}#status{max-width:42%;text-align:right}#log{height:36vh;max-height:43vh}.grid{grid-template-columns:1.22fr 1fr}#msg{margin-bottom:8px}#fields input{min-width:0}#fields input:focus{outline:2px solid #007869}@media(max-width:430px){nav svg{display:none}#fields{grid-template-columns:1fr}#status{max-width:35%}nav b{font-size:13px}}
+#modal{width:min(700px,95%);padding:20px 24px 0;max-height:90dvh;overflow:auto}#summary h3{font-size:16px;color:#145b59;margin:14px 0 6px}#summary table{border-collapse:collapse;width:100%;table-layout:fixed}#summary th,#summary td{text-align:left;font-size:14px;padding:6px 10px;border:1px solid #d6e3e3;white-space:pre-wrap;overflow-wrap:anywhere}#summary th{width:27%;background:#eef5f5}#summary p{margin:10px 0}.muted{color:#576c73;font-size:13px}.actions{position:sticky;bottom:0;background:white;padding:12px 0;border-top:1px solid #cee0df}.actions small{display:block;margin-top:6px}#summary .warn{padding:10px}@media(max-width:520px){#modal{padding:14px 11px 0}.actions button{font-size:13px}.actions .row{gap:4px}#summary th{width:31%}}</style>
+<header><nav><svg width="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#006e66"/><path d="M4 21H13L17 11L23 30L27 21H36" fill="none" stroke="white" stroke-width="2.6"/></svg><b>肺炎辅助问诊</b><div id="status">连接中</div><button id="reset">重新开始</button></nav></header>
+<main><h1>成人呼吸道症状问诊</h1><p>仅用模拟资料。可随时更正或跳过，刷新即清空本轮记忆。</p>
+<div class="grid"><section><div class="row"><h2>问诊对话</h2><span id="stage">信息采集</span></div>
+<div id="log" aria-live="polite"></div><div id="evidence"></div><div id="note" role="status"></div>
+<textarea aria-label="问诊回答" id="msg" maxlength="500" rows="3" autocomplete="off" placeholder="用自己的话说明症状，按 Enter 发送"></textarea>
+<div class="row"><button id="demo">填入模拟回答</button><button id="skip">暂时跳过</button><button class="solid" id="send">发送 ↑</button></div>
+</section><aside><div class="row"><h2>问诊记录</h2><span id="count"></span></div><progress id="bar" max="6"></progress><small>绿色为本轮更新。可编辑，首轮自述保留初始说法。</small><div id="fields"></div><button class="solid" id="review">预览报告与导出 Word</button></aside></div>
+<footer>严重呼吸困难、口唇发青、咳血或突然意识混乱时请立即联系当地急救，不要等待问诊。系统无法排除急症，不提供诊断或处方。 <a href="https://www.nhs.uk/conditions/pneumonia/" target="_blank" rel="noreferrer">参考资料 · NHS</a></footer></main>
+<dialog id="modal" aria-labelledby="rt"><h2 id="rt">成人呼吸道症状问诊报告</h2><div id="summary"></div><div class="actions"><div class="row"><button id="back">返回修改</button><button id="download">导出 TXT</button><button class="solid" id="word">导出 Word</button></div><small id="exportNote" role="status"></small></div></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const skipped=new Set();let trigger=''
+let active='chief',asked=[],historyTurns=[],pending=true,halt=false,fields={},examples={},question='',turns=0
+const inputs={},marks={}
+function say(s,c=''){const d=document.createElement('div');d.className='bubble '+c;d.textContent=s;$('log').append(d);$('log').scrollTop=$('log').scrollHeight}
+function collect(){return Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value.trim()]).filter(x=>x[1]))}
+function update(){
+ const data=collect(),n=Object.keys(data).length
+ $('count').textContent=n+' / '+Object.keys(fields).length+' 项';$('bar').value=n
+ for(let k in inputs){
+  marks[k].textContent=data[k]?'':asked.includes(k)?'待补充':active===k?'本轮':''
+  inputs[k].placeholder=asked.includes(k)?'已跳过或未回答，可手动补充':'尚未记录'
+ }
+}
+function lock(v){
+ pending=v
+ for(let k of ['msg','send'])$(k).disabled=v||halt
+ for(let k of ['skip','demo'])$(k).disabled=v||halt||!active
+ for(let x of Object.values(inputs))x.disabled=v
+ $('review').disabled=v||!turns
+}
+function refs(d){
+ $('evidence').replaceChildren()
+ for(let r of d.refs){
+  const e=document.createElement('details'),sum=document.createElement('summary'),p=document.createElement('div'),a=document.createElement('a')
+  sum.textContent='追问依据 · '+r.id+' '+r.title
+  p.textContent=r.body;a.textContent=r.source.name+' · '+r.section+' ↗';a.href=r.source.url;a.target='_blank';a.rel='noreferrer'
+  e.append(sum,p,a);$('evidence').append(e)
+ }
+}
+function status(d){
+ const via={qwen:'Qwen3.5',rules:'规则记录',skip:'跳过',safety:'已暂停'}
+ const kb={hybrid:'知识库已检索',keyword:'关键词检索',offline:'知识库离线',local:'本地流程'}
+ $('status').textContent=via[d.mode]+' · '+(kb[d.kb]||'无相关资料')
+}
+async function send(skip=false){
+ const s=skip?'':$('msg').value.trim()
+ if(pending||halt||(!skip&&!s))return
+ lock(true);$('note').textContent='正在本机核对记录和检索资料…'
+ const state={text:s,skip,active,asked,records:collect(),history:historyTurns.slice(-3)}
+ try{
+  const r=await fetch('/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)})
+  if(!r.ok)throw Error()
+  const d=await r.json()
+  if(skip&&active)skipped.add(active)
+  if(d.urgent)trigger=s
+  say(skip?'暂时跳过':s,'me');if(!skip)$('msg').value=''
+  turns++;historyTurns.push((question+' / '+(s||'跳过')).slice(0,230))
+  for(let k in inputs){
+   inputs[k].value=d.records[k]||''
+   inputs[k].classList.toggle('fresh',!!d.changed?.includes(k))
+  }
+  asked=d.asked;active=d.active;halt=d.urgent;question=d.question
+  $('stage').textContent=halt?'已暂停':active?'第 '+turns+' 轮 · '+fields[active]:'待核对'
+  $('msg').placeholder=active?'回答当前问题，或补充、更正其他信息':'可继续补充，例如“更正，体温是37.8度”'
+  $('note').textContent=[d.mode==='rules'?'模型未响应，本轮使用规则，请核对。':'',d.kb==='offline'?'知识库未连接，本轮使用本地提问。':'',d.notice].filter(Boolean).join(' ')
+  refs(d);status(d);update()
+  say(question,halt?'warn':'')
+ }catch{$('note').textContent='服务未响应，原有记录和本轮回答已保留，请重试。'}
+ finally{lock(false);if(!halt)$('msg').focus()}
+}
+$('send').onclick=()=>send()
+$('msg').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+$('skip').onclick=()=>send(true)
+$('demo').onclick=()=>{$('msg').value=examples[active];$('msg').focus()}
+$('reset').onclick=()=>{if(confirm('清空本轮对话和记录？'))location.reload()}
+let snapshot=null,preview=null
+function textReport(d){
+ return [d.title,d.info+'　生成时间 '+d.timestamp,d.warning,d.trigger?'暂停前的回答　'+d.trigger:'',
+ ...d.groups.map(g=>g.title+'\n'+g.rows.map(([a,b])=>a+'　'+b).join('\n')),d.note].filter(Boolean).join('\n\n')
+}
+function paint(d){
+ const root=$('summary');root.replaceChildren()
+ function add(parent,tag,t){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}
+ add(root,'small',d.info+'　'+d.timestamp)
+ if(d.warning)add(root,'p',d.warning).className='warn'
+ if(d.trigger)add(root,'p','暂停前的回答　'+d.trigger)
+ for(const g of d.groups){
+  add(root,'h3',g.title)
+  const table=add(root,'table','')
+  for(const [field,value] of g.rows){
+   const tr=add(table,'tr','')
+   add(tr,'th',field).scope='row'
+   const cell=add(tr,'td',value)
+   if(['未提供','已跳过'].includes(value))cell.className='muted'
+  }
+ }
+ add(root,'p',d.note).className='muted'
+}
+async function reportCall(path,data){
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ if(!r.ok)throw Error()
+ return r
+}
+$('review').onclick=async()=>{
+ if(pending)return
+ const data={records:collect(),skipped:[...skipped],halt,trigger}
+ if(!Object.keys(data.records).length&&!data.skipped.length&&!trigger){
+  $('note').textContent='请先填写至少一项问诊信息。';return
+ }
+ lock(true)
+ try{
+  preview=await (await reportCall('/report',data)).json()
+  snapshot={...data,timestamp:preview.timestamp}
+  paint(preview);$('exportNote').textContent='导出文件保存在浏览器下载目录，请自行保管。'
+  $('modal').showModal();$('modal').scrollTop=0
+ }catch{$('note').textContent='预览生成失败。请确认本地问诊服务已更新并运行，再重试。'}
+ finally{lock(false)}
+}
+$('back').onclick=()=>$('modal').close()
+function saveFile(blob,ext){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob)
+ a.download='模拟问诊报告_'+snapshot.timestamp.replace(/\D/g,'')+'.'+ext
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('download').onclick=()=>saveFile(new Blob(['\ufeff',textReport(preview)],{type:'text/plain;charset=utf-8'}),'txt')
+$('word').onclick=async()=>{
+ $('word').disabled=true;$('exportNote').textContent='正在本机生成 Word 文件…'
+ try{
+  const r=await reportCall('/report.docx',snapshot)
+  if(!r.headers.get('Content-Type')?.includes('wordprocessingml'))throw Error()
+  saveFile(await r.blob(),'docx')
+  $('exportNote').textContent='已请求下载 Word 报告，请查看浏览器下载列表。'
+ }catch{$('exportNote').textContent='Word 文件生成失败，记录仍保留，请检查服务后重试。'}
+ finally{$('word').disabled=false}
+}
+
+lock(true)
+fetch('/status').then(r=>r.json()).then(d=>{
+ fields=d.fields;examples=d.examples;question=d.question
+ $('bar').max=Object.keys(fields).length
+ for(let [k,n] of Object.entries(fields)){
+  let l=document.createElement('label'),i=document.createElement('input'),m=document.createElement('small')
+  l.textContent=n;i.autocomplete='off';i.maxLength=600;i.id='field-'+k;i.oninput=()=>{i.classList.remove('fresh');update()}
+  l.append(m,i);$('fields').append(l);inputs[k]=i;marks[k]=m
+ }
+ $('status').textContent=(d.online?'Qwen3.5':'规则模式')+' · '+(d.kb?'知识库 '+d.kb+' 条':'知识库离线')
+ update();lock(false);say('你好，我会帮你整理这次就诊想说明的情况。'+question)
+}).catch(()=>$('status').textContent='服务未连接，请刷新')
+</script></html>

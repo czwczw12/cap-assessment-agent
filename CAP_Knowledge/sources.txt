@@ -1,0 +1,7 @@
+CN26|中华医学会呼吸病学分会 · 中国成人社区获得性肺炎指南（2026年版）|https://doi.org/10.3760/cma.j.cn112147-20260930-00594
+GP18|中华医学会等 · 成人社区获得性肺炎基层诊疗指南（实践版·2018）|https://doi.org/10.3760/cma.j.issn.1671-7368.2019.02.006
+ATS19|ATS/IDSA · 成人社区获得性肺炎诊疗指南（2019）|https://pmc.ncbi.nlm.nih.gov/articles/PMC6812437/
+IDSA|IDSA · 成人社区获得性肺炎临床路径|https://www.idsociety.org/globalassets/idsa/practice-guidelines/community-acquired-pneumonia-in-adults/cap-clinical-pathway-final-online.pdf
+ATS25|ATS · 成人社区获得性肺炎指南更新（2025 在线发布）|https://doi.org/10.1164/rccm.202507-1692ST
+NICE|NICE · 肺炎诊断与管理 NG250（2025）|https://www.nice.org.uk/guidance/ng250/chapter/Recommendations
+NHS|NHS · Pneumonia 患者就医提示|https://www.nhs.uk/conditions/pneumonia/

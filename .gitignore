@@ -1,0 +1,11 @@
+*.joblib
+*.pkl
+*.xlsx
+*.log
+*.sqlite3
+*.env
+.env
+.venv/
+__pycache__/
+.cache/
+index/

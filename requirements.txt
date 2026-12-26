@@ -1,0 +1,7 @@
+Flask
+python-docx
+chromadb
+matplotlib
+reportlab
+numpy
+pandas

@@ -1,0 +1,373 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAP · 肺炎智能辅助评估</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#16354a;font:14px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#123448;color:white}header>div,main{max-width:1320px;margin:auto;padding:0 30px}
+header>div,.row,.actions,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header>div{min-height:68px}header strong{font-size:18px}header em{font-style:normal;font-weight:700;color:#69dece;margin-right:12px;letter-spacing:2px}header span{color:#cfebe8;font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:8px;padding:9px 13px;border:1px solid #c8d8df;background:white;min-width:0}button,summary,select{cursor:pointer}button:hover{border-color:#00796b;color:#00796b}button:disabled{opacity:.5;cursor:default}
+button.go{color:white;background:#00786b;border-color:#00786b;font-weight:600}button.go:hover{background:#006357}
+input:not([type=checkbox]),textarea,select{width:100%;margin-top:4px;padding:8px 9px}textarea{resize:vertical}input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid #008978;outline-offset:1px}input[type=checkbox]{accent-color:#00786b;vertical-align:middle}
+h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:18px}h3{font-size:14px}small,.sub{font-size:12px;color:#546e7c}main{padding-bottom:36px}.toolbar{margin:24px 0 17px}.actions{justify-content:flex-start}.actions button{font-size:13px}
+nav{justify-content:flex-start;gap:26px;border-bottom:1px solid #d0dfe5;margin:16px 0 20px}nav button{background:none;font-weight:bold;border:0;border-radius:0;padding:12px 4px;color:#5a7081;border-bottom:3px solid transparent}nav button.active{color:#00766c;border-bottom-color:#00766c}
+.layout{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:20px;align-items:start}
+article{padding:21px;background:white;border:1px solid #dbe5eb;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 3px #23445b04}
+.tip,.warn,.err{padding:11px 14px;border-radius:8px;background:#ebf6f4;color:#145e58;font-size:13px;margin:10px 0}.warn{background:#fff2db;color:#874717}.err{background:#ffece6;color:#963316}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:12px}.wide{grid-column:1/-1}
+label{font-size:13px}label small{margin-left:6px}label b{font-weight:600}input.bad,select.bad{border-color:#bc4c27}
+.hero{background:#153e50;color:white;border:0}.hero p,.hero small{color:#d6e9eb}.hero strong{font:600 45px/1.35 Arial}.hero .accent{font-size:18px;color:#88ead7;font-weight:600}
+.org{display:grid;grid-template-columns:54px 1fr 48px;gap:6px;align-items:center;border-bottom:1px solid #e1e9ed;padding:12px 0;font-size:13px}
+.tag{font-size:12px;font-weight:bold;padding:4px 7px;border-radius:5px;background:#e4f4f1;color:#00665c;text-align:center}.hot{background:#fff1db;color:#93471a}
+details{border-top:1px solid #dbe6e9;margin-top:13px;padding-top:12px}summary{font-weight:600}
+.space{margin-top:14px}.lab{padding:8px 0;display:grid;grid-template-columns:1.45fr .77fr .7fr .7fr 1fr;gap:7px;align-items:center;border-bottom:1px solid #e8eff1}.lab input{font-size:13px}
+.chem{margin-top:18px;color:#00786b}.check{display:block;margin:11px 0}
+#chat{overflow:auto;max-height:405px;padding:10px 2px}#chat p{border-radius:12px;background:#edf4f7;padding:10px 14px;max-width:90%;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}#chat p.me{background:#d9f3ec;margin-left:auto}
+#chat p.alert{background:#ffe8de;color:#a7331c}
+.info{overflow-wrap:anywhere;padding:8px 0;border-bottom:1px solid #e7eef1}.scale{position:relative;margin:21px 0 6px;display:flex;height:14px}.scale i:nth-child(1){width:25%;background:#4fc6b0;border-radius:9px 0 0 9px}.scale i:nth-child(2){width:20%;background:#f1c466}.scale i:nth-child(3){width:55%;background:#e58965;border-radius:0 9px 9px 0}.scale b{position:absolute;height:26px;top:-6px;width:4px;background:white;box-shadow:0 0 0 2px #173a50;transform:translateX(-50%);border-radius:5px}
+.tick{position:relative;height:28px;font-size:12px;color:#d8e8ef}.tick span{position:absolute;transform:translateX(-50%)}
+.shap{display:grid;align-items:center;grid-template-columns:34% 1fr 64px;gap:8px;border-bottom:1px solid #e1ebee;padding:7px 0;font-size:13px}.track{height:18px;position:relative;background:linear-gradient(to right,transparent 49.6%,#bac9d1 49.6% 50.4%,transparent 50.4%)}.track i{position:absolute;height:12px;top:3px;border-radius:2px}.pos{color:#ae4421}.neg{color:#00776c}
+.line{height:6px;background:#ffffff35;border-radius:6px;overflow:hidden;margin:14px 0}.line i{height:100%;display:block;background:#57d6be}
+[hidden]{display:none!important}.sticky{position:sticky;top:12px}footer{padding:10px 0}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.sticky{position:static}main,header>div{padding:0 14px}header>div{padding-top:14px;padding-bottom:14px}article{padding:15px}nav{gap:7px;justify-content:space-between}nav button{font-size:13px;padding:10px 0}h1{font-size:21px}.lab{grid-template-columns:1fr 1fr 1fr}.lab label{grid-column:span 2}.lab input{padding:7px 4px!important}.grid{gap:10px}.shap{grid-template-columns:36% 1fr 52px}.toolbar{margin-top:16px}.hero strong{font-size:38px}}
+#importDialog{width:min(720px,96vw);max-height:90vh;border:0;border-radius:16px;color:#173951;padding:22px;box-shadow:0 12px 72px #10263440}#importDialog::backdrop{background:#102d4590}#importDialog .actions select{width:auto;margin:0}#importDialog input[type=file]{height:auto;border:1px dashed #7e9ea8;padding:12px;background:#f2f9f8}#importDialog input::file-selector-button{border:0;border-radius:5px;padding:7px 12px;background:#d6ece7;color:#076558;margin-right:12px;cursor:pointer}#casePreview{max-height:210px;overflow:auto}#casePreview>div{display:grid;grid-template-columns:40% 1fr;gap:8px;border-bottom:1px solid #e2eaee;padding:6px;overflow-wrap:anywhere;font-size:13px}#caseMeta{color:#075e5a;background:#eaf6f4;padding:10px;margin-bottom:6px;overflow-wrap:anywhere}#caseMeta:empty{display:none}.importBottom{position:sticky;bottom:-22px;padding:14px 0;background:white;border-top:1px solid #dbe6ec;margin-top:10px}.importBottom small{flex:1}.importLink{padding:4px 9px;font-size:13px;color:#006c60;border-color:#9ccbc1}#imported{overflow-wrap:anywhere}#importDialog .grid:has(>label[hidden]+label[hidden]){display:none}
+
+
+:root{--ink:#102e44;--muted:#40576c;--line:#d8e3ec;--rail:222px}
+body{padding-left:var(--rail);background:#f3f6fa;color:var(--ink);font-size:15px}
+.ico{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 15px;overflow:auto;z-index:6}
+.brand,.rail button,.actions button,.metricTitle,.brand i,.metricTitle i,.local{display:flex;align-items:center;gap:11px}
+.brand{padding:23px 4px 30px;font-size:18px;font-weight:700;line-height:1.4}
+.brand i,.metricTitle i{width:40px;height:40px;border-radius:12px;background:#007569;color:white;justify-content:center}
+.brand .ico{fill:currentColor;width:24px;height:24px}
+.brand small{display:block;font:700 10px Arial;letter-spacing:1.7px;margin-top:4px;color:#3d6074}
+.rail nav{display:grid;gap:8px;border:0;margin:0;grid-template-columns:1fr}
+.rail button{color:#344b60;padding:13px 15px;font-size:15px;border:0;border-radius:9px}
+.rail button:hover{background:#f0f5f7}.rail button.active{color:#00655b;background:#def4ef}
+.local{margin-top:auto;padding:20px 8px 24px;flex-wrap:wrap;gap:6px;font-weight:bold;border-top:1px solid var(--line);color:#115a55}
+.local p{font-weight:400;color:#43596a;font-size:12px;line-height:1.9;width:100%}
+header{position:sticky;top:0;z-index:5;background:white;color:var(--ink);border-bottom:1px solid var(--line)}
+header>div,main{max-width:1460px;padding:0 clamp(18px,2.6vw,44px)}
+header>div{min-height:62px;justify-content:flex-start}
+#status{margin-left:auto;color:#1d514f;font-weight:600}
+#caseKind{color:#264660;background:#edf2f8;border-radius:6px;font-weight:600;padding:3px 10px}
+#caseKind.mock{background:#fff0cf;color:#773802}
+.toolbar{margin:21px 0 18px}h1{font-size:20px}
+.actions button{font-size:14px;gap:7px;padding:8px 12px;font-weight:600}
+.actions .ico{height:16px;width:16px}
+#clear{color:#853624}
+button:disabled,button.go:disabled,button.go:disabled:hover{opacity:1;color:#45586a;background:#e3e9f0;border-color:#d0dae4;cursor:not-allowed}
+button:focus-visible,summary:focus-visible{outline:3px solid #138477;outline-offset:3px}
+small,.sub,.org small,.lab small,#importDialog .sub{color:var(--muted);font-size:13px}
+label,.org,.lab input,.tip,.warn,.err,.info{font-size:14px}
+input,textarea,select{color:#0c293c}input::placeholder,textarea::placeholder{color:#556778;opacity:1}
+.hero small,.hero p,.hero .sub{color:#effaff}
+.cover{background:linear-gradient(112deg,#102e4b,#12465a 58%,#075d60);color:white;border-radius:17px;position:relative;overflow:hidden;padding:25px 32px}
+.cover div{position:relative}.cover b{font-size:13px;color:#9af3e1;letter-spacing:1px}
+.cover h2{font-size:29px;letter-spacing:.6px;margin:3px 0}
+.cover p{color:#e2f3f9;font-size:14px}
+.cover button{margin-top:18px;padding:8px 19px;color:#073e3c;background:#8ef1da;border:0;font-weight:bold}
+.cover button:hover{background:white}.cover button:after{content:"　→"}
+.lungs{position:absolute;right:2%;height:100%;top:0;width:43%}
+.metrics,.overview{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.metric,article{border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 8px #183b5305}
+.metric{text-align:left;padding:19px 22px;display:flex;flex-direction:column;color:var(--ink);gap:5px}
+.metric:hover{color:var(--ink);border-color:#188375;box-shadow:0 5px 16px #19385312}
+.metricTitle{font-weight:bold;font-size:16px;width:100%}
+.metricTitle>.ico{margin-left:auto;color:#50697c}
+.metricTitle i{width:36px;height:36px;background:#d9f5ef;color:#006a5e}
+.m1 i{background:#e5efff;color:#215aa0}.m2 i{background:#f0eaff;color:#6043aa}
+.metric strong{font-size:26px;margin-top:5px}.metric>span:last-child{font-size:14px;color:#395569}
+.overview{grid-template-columns:1.4fr 1fr}.overview article{margin:0}.overview h2{font-size:17px;margin-bottom:8px}
+.step,#summaryCase p{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #e3eaf0;border-radius:0;padding:12px 0;font-weight:bold}
+.step b{color:#006159;font:600 13px Arial;padding:5px;background:#e3f5f2;border-radius:5px}
+.step span,#summaryCase b{margin-left:auto;color:#25455a;font-weight:500;font-size:14px}
+.step:hover{background:#f2f9f8}#summaryCase p{padding:6px 0;font-size:14px}
+.saveTip{font-size:13px;color:#354f63;margin-top:6px}
+footer.sub{padding-bottom:22px}.layout>*{min-width:0}.sticky{top:82px}
+@media(max-width:1150px){:root{--rail:195px}.rail{padding:0 9px}.brand{font-size:16px}.metric{padding:15px}.metricTitle{gap:6px;font-size:14px}.actions{gap:6px}.actions button{padding:8px}.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media(max-width:990px){:root{--rail:0px}.rail{position:static;width:100%;padding:8px 14px;border-bottom:1px solid var(--line)}.brand,.local{display:none}.rail nav{grid-template-columns:repeat(4,1fr);gap:4px}.rail button{justify-content:center;padding:10px 4px;gap:6px;font-size:14px}header>div{min-height:48px;padding-block:8px}.layout{grid-template-columns:1fr}.sticky{position:static}.overview{grid-template-columns:1fr 1fr}.metrics,.overview{gap:10px}.metricTitle>.ico{display:none}}
+@media(max-width:720px){.rail button{flex-direction:column;font-size:12px;gap:4px}.rail{padding:6px}.rail .ico{height:17px}.rail button{padding:6px 0}main,header>div{padding-inline:13px}header>div{gap:5px 12px}header strong{font-size:16px}#status{width:100%;margin:0;font-size:12px}.toolbar{margin:13px 0}.toolbar h1{display:none}.toolbar .actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.toolbar button{justify-content:center;font-size:13px;padding:7px 3px}.cover{padding:17px}.cover h2{font-size:22px}.cover p{max-width:64%;font-size:13px}.cover b{font-size:11px}.lungs{width:49%;right:-8%;top:14%}.metrics,.overview{grid-template-columns:1fr;margin:12px 0}.metric{display:grid;grid-template-columns:1fr auto;padding:13px;align-items:center;gap:2px}.metric strong{font-size:18px;margin:0}.metricTitle{font-size:15px}.metricTitle i{width:30px;height:30px}.metric>span:last-child{grid-column:1/-1;padding-left:36px;font-size:13px}.lab{grid-template-columns:repeat(3,minmax(0,1fr))}.lab label{grid-column:span 2}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{flex-wrap:wrap}.step{gap:6px}}
+
+#tab3:not([hidden])~footer{display:none}
+#tab3{padding-bottom:20px}
+.neg,.chem{color:#006459}.pos{color:#973914}
+.rail nav button:focus-visible{outline-offset:-2px}
+@media(max-width:360px){.rail button{font-size:11px}.metric strong{font-size:16px}.metricTitle{font-size:14px}}
+
+
+.ivColumns{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:18px}
+.ivColumns article{min-width:0;padding:20px;display:flex;flex-direction:column}
+.ivLine,#traceStatus{margin:12px 0;color:#24516a;font-size:14px;min-height:28px}
+.ivLine{display:flex;align-items:center;justify-content:space-between}
+#tab0 #chat{flex:1;min-height:200px;max-height:345px;overflow:auto;background:#f5f8fb;border:1px solid #e1e9ef;border-radius:12px;padding:14px}
+#tab0 #chat p{background:white;box-shadow:0 1px 3px #162c4512;margin:0 0 14px;width:fit-content;color:#112e43}
+#tab0 #chat p:before{display:block;content:'问诊助手';font-weight:700;color:#285476;font-size:12px;margin-bottom:3px}
+#tab0 #chat p.me{background:#d8f4ed;color:#0e403a}
+#tab0 #chat p.me:before{content:'本次回答';color:#00665a}
+#tab0 #chat p.alert{background:#ffeae5;color:#8a2917}
+#tab0 #chat p.alert:before{content:'安全提示';color:#922b15}
+#tab0 #msg{margin-top:14px;min-height:86px}
+#refs:not(:empty){margin-top:10px;color:#7a3d0c;font-size:14px}
+#agentPanel select{width:auto;max-width:55%;font-size:13px;margin:0;padding:6px;color:#123e4f;background:#f5f8fa}
+.agentTabs{display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:10px;background:#eef3f7;gap:4px}
+.agentTabs button{background:transparent;color:#2c485d;font-weight:600;font-size:14px;padding:7px 0;border:none}
+.agentTabs button[aria-pressed=true]{background:#006d63;color:white}
+#traceBody{margin-top:14px;overflow:auto;max-height:384px;overflow-wrap:anywhere;padding:0 6px 4px 2px;font-size:14px;line-height:1.65;color:#223f54}
+#traceBody h3{color:#154967;margin:12px 0 5px}
+#traceBody h3:first-child{margin-top:0}
+#traceBody details{margin:8px 0;padding-top:7px}
+#traceBody .ivAnswer{margin:0 0 12px;padding:0;border:0}
+.ivStep{padding:0 0 14px 23px;position:relative}
+.ivStep b{color:#102e44}
+.ivStep:before{content:'';position:absolute;left:3px;top:7px;width:9px;height:9px;background:#09786e;border-radius:50%;box-shadow:0 0 0 3px #ddf4ef}
+.ivStep:not(:last-of-type):after{content:'';position:absolute;top:20px;left:7px;bottom:-3px;border-left:1px solid #acd8d1}
+.ivStep p,.ivCaption{color:#39566a;margin-top:2px}
+.ivCaption,.ivSource{font-size:13px;margin-top:10px}
+.ivSource,.ivQuote,.ivChange,.ivEmpty{padding:10px 12px;border-radius:8px;background:#f0f5f9;margin:7px 0}
+.ivEvidence>b,.ivChange b{color:#006358}
+.ivEvidence p{margin-top:5px}
+.ivChange del{display:block;color:#7e3922}
+.ivJump{font-size:13px;font-weight:600;color:#005f57;background:#ebf8f4;border-color:#a2d7ca}
+#recMeter{height:5px;border-radius:6px;background:#e3edf2;margin:15px 0;overflow:hidden}
+#recMeter i{height:100%;display:block;background:#00766a}
+#records{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+#records .info{color:#354f65;padding:10px 0}
+#records b{color:#122e43}
+.recordCard .sub{margin-top:14px}
+@media(max-width:1120px){.ivColumns{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ivColumns article{padding:15px}#agentPanel select{max-width:50%}#records{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:840px){.ivColumns{display:block}#tab0 #chat{min-height:150px;flex:auto}#traceBody{max-height:440px}}
+@media(max-width:550px){#records{display:block}.ivColumns article{padding:13px}#agentPanel h2{font-size:16px}.agentTabs button{font-size:13px}.ivLine,#traceStatus{font-size:13px}.recordCard button{font-size:13px;padding-inline:9px}}
+
+
+#tab1{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+#scoreFilters{display:flex;gap:4px;padding:4px;background:#eef3f7;border-radius:11px;margin:15px 0 10px;flex-wrap:wrap}
+#scoreFilters button{flex:1 0 auto;border:0;background:none;padding:8px 6px;font-weight:600;color:#234359;font-size:14px}
+#scoreFilters button[aria-pressed=true]{background:#006c61;color:white}
+#openGroups,#closeGroups,.why button{border:0;color:#00635c;background:#edf7f5;font-size:13px;padding:5px 9px}
+#openGroups:hover,#closeGroups:hover,.why button:hover{background:#d2eee9}
+#scoreHint{margin:10px 0 14px}
+#tab1 .scoreGroup{border:1px solid #d5e2ea;border-radius:11px;padding:0;margin:10px 0;background:white}
+.scoreGroup>summary,#org summary{display:flex;align-items:center;gap:10px;list-style:none;padding:13px 15px;color:#153548}
+.scoreGroup>summary::-webkit-details-marker,#org summary::-webkit-details-marker{display:none}
+.scoreGroup>summary:after,#org summary:after{content:'';width:7px;height:7px;border-right:2px solid #436175;border-bottom:2px solid #436175;transform:rotate(45deg);margin:0 2px 4px 0}
+.scoreGroup[open]>summary:after,#org details[open] summary:after{transform:rotate(225deg);margin:4px 2px 0 0}
+.scoreGroup[open]>summary,.scoreGroup>summary:hover{background:#edf6f6;border-radius:10px}
+.groupCount{margin-left:auto;font-size:13px;color:#00685d;white-space:nowrap}
+.groupCount.marked{color:#8a4016}
+.scoreGroup>.sub{margin:12px 14px 0}
+#core,#extra{padding:0 14px 14px;gap:10px 14px}
+.scoreField span{font-size:12px;display:block;line-height:1.4;margin-top:3px}
+.scoreField small,.labMain small{font-size:12px;margin-left:6px}
+.scoreField label{display:block}
+.labGroup{padding:0 14px}
+.scoreLab{padding:12px 0;border-bottom:1px solid #e0e9ee}
+.scoreLab:last-child{border:0}
+.labMain{display:grid;grid-template-columns:1.4fr .85fr .8fr;gap:10px;align-items:center}
+.labMain input{margin:0}
+.labMain small{display:block;margin-left:0}
+.labMain span{font-size:13px;overflow-wrap:anywhere}
+.invalidText,.outText{color:#912c15;font-weight:bold}
+.outText{background:#ffeddc;padding:3px 8px;border-radius:6px;width:fit-content}
+.neutralText{color:#425e70}
+#tab1 .bounds{padding:0;border:none;margin-top:6px}
+.bounds summary{color:#00655b;font-size:13px;width:fit-content}
+.bounds>div{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:8px;margin-top:6px}
+.scoreRight{position:sticky;top:76px;max-height:calc(100vh - 88px);overflow:auto;scrollbar-width:thin;overscroll-behavior:auto}
+.scoreRight article{margin-bottom:12px;padding:18px}
+.scoreRight .hero{background:linear-gradient(115deg,#112f49,#12525b)}
+.scoreRight .line{margin:10px 0}
+.scoreRight #delta{font-size:14px}
+#org details{padding:0;margin:0}
+#org{margin:11px 0}
+#org[aria-busy=true] details{visibility:hidden}
+#org summary{padding:12px 3px;display:grid;grid-template-columns:45px 1fr 45px 10px}
+#org summary:hover{background:#f4f8fb}
+#org strong{text-align:right;font-size:14px}
+.segments{display:flex;gap:4px}
+.segments i{flex:1;height:10px;border-radius:3px;background:#dfe8ee}
+.sx i{background:transparent;border:1px dashed #8498a9}
+.segments .lit{background:#087a70}.s2 .lit{background:#3574ab}.s3 .lit{background:#bd6119}.s4 .lit{background:#af362c}
+.why{background:#f2f6f9;font-size:14px;padding:11px;border-radius:8px;margin-bottom:10px}
+.why p{margin-bottom:6px}.why button{margin:2px;background:#fff}
+#flags{margin-bottom:0}
+#tab1 .labPanel details{margin:0;border:none;padding:0}
+#labCount{font-weight:400;color:#34556a}
+@media(max-width:1100px){#tab1{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}#tab1 article{padding:14px}.scoreField small{display:block;margin-left:0}}
+@media(max-width:900px){#tab1{display:flex;flex-direction:column}#tab1 .scoreForm,#tab1 .scoreRight{width:100%}.scoreRight{position:static;max-height:none;overflow:visible}.scoreRight .hero{margin-top:0}}
+@media(max-width:540px){#scoreFilters button{font-size:13px;padding:7px 3px}.labMain{grid-template-columns:1.2fr 1fr}.labMain span{grid-column:1/-1}.labMain small{font-size:12px}.scoreGroup>summary{padding:12px 9px;font-size:14px;gap:7px}.groupCount{font-size:12px}#core,#extra{padding:0 9px 10px;gap:8px}.scoreField label{font-size:13px}.bounds>div{grid-template-columns:1fr 1fr}.bounds label:last-child{grid-column:1/-1}#tab1 .actions{gap:4px}}
+
+#mobileScore{display:none}
+@media(max-width:900px){
+ #tab1{gap:10px}
+ #mobileScore{position:sticky;top:65px;z-index:3;display:flex;justify-content:space-between;align-items:center;width:100%;background:#123f52;color:#fff;border:0;font-weight:bold;box-shadow:0 2px 6px #123f5225}
+ #mobileScore span:last-child{color:#a8f8ed;font-size:13px}
+ .scoreRight{scroll-margin-top:130px}
+ #tab1 input,#tab1 select{scroll-margin-top:135px}
+}
+@media(max-width:360px){#mobileScore{top:85px}.scoreRight{scroll-margin-top:150px}}
+
+
+.riskPair{display:grid;grid-template-columns:1fr 1.12fr;gap:16px}
+.riskPair article{min-width:0}
+.riskPair .hero{background:linear-gradient(120deg,#122f49,#0a5057);display:flex;flex-direction:column;justify-content:space-between}
+.riskPair .hero strong{font-size:44px}.riskPair #bands{font-size:13px}
+.riskPair .scale{margin:20px 0 3px}
+.riskPair .check{margin:8px 0}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px}
+.tiers span{font-size:13px;text-align:center;color:#e7f1ff;border:1px solid #6e929e;border-radius:7px;padding:4px}
+.tiers .selected{background:white;color:#103449;font-weight:700}
+.tiers .selected:before{content:'✓ '}
+.reportLink{align-self:flex-start;background:#bbf6e8;color:#083c3d;font-weight:bold;border:none;margin-top:12px;padding:8px 14px}
+.riskSwitch{border-radius:9px;background:#eaf0f6;padding:4px}
+.riskSwitch button{background:transparent;border:0;color:#214059;font-weight:bold;font-size:14px;padding:7px 15px}
+.riskSwitch button[aria-pressed=true]{background:#006a61;color:white}
+.riskSwitch button:disabled{color:#445668;background:transparent}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:13px;color:#3a5063}
+#chartArea>.row{margin-block:15px 7px}
+#factors .shap,.wf{display:grid;grid-template-columns:Minmax(180px,27%) minmax(0,1fr) 82px;gap:15px;align-items:center;padding:8px 0;border-bottom:1px solid #e3ebf0;font-size:14px}
+.shap>b,.wf>b:last-child,.wf>strong{text-align:right}
+#factors .track i{border-radius:3px}
+.wf small{display:block;font-size:12px}
+.wfPath,.wf.end>div{position:relative;height:100%;display:flex;align-items:center}
+.wfPath i{position:absolute;height:15px;border-radius:3px}
+.up{background:#bc481f}.down{background:#00796b}
+.wfPath em{position:absolute;top:calc(50% + 8px);height:calc(100% + 2px);border-left:1px dashed #638290}
+.wf.end{background:#ecf4f7;color:#123f57;border-radius:5px;padding-block:12px;margin:5px 0}
+.wf.end i{width:10px;height:10px;transform:translateX(-50%);border-radius:50%;position:absolute;background:#13354e}
+.wf.end b{padding-left:8px}.wf.end strong{padding-right:6px}
+#reader{display:grid;grid-template-columns:185px minmax(0,1fr);gap:18px;align-items:start}
+#reportIndex{position:sticky;top:84px}
+#reportIndex button{display:block;border:0;background:transparent;text-align:left;padding:10px 5px;color:#1b435c;font-size:14px;width:100%}
+#reportIndex button:hover{background:#dbefeb;color:#005d52}
+#reportStatus{color:#095e56;margin:10px 0;font-weight:bold}
+.paper{padding:clamp(18px,3vw,46px);max-width:900px;margin:0 auto 18px;scroll-margin-top:85px;overflow-wrap:anywhere}
+.paperMark{color:#036c61;font-size:13px;font-weight:700;border-bottom:2px solid #0e746b;padding-bottom:8px;margin-bottom:16px}
+.paper p{white-space:pre-wrap;margin-bottom:8px;font-size:14px}.paper .type20{font-size:24px}.paper .type15{font-size:19px;margin-top:16px}.paper .type14{font-size:18px}
+.tableWrap{overflow:auto;margin:12px 0}
+.paper table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.paper th,.paper td{padding:8px;white-space:pre-wrap;min-width:60px}
+.paper th{background:#163950;color:white}.paper tr:nth-child(even){background:#ecf6f4}.paper tr:nth-child(odd){background:#f5f8fa}
+@media(max-width:990px){.rail nav{grid-template-columns:repeat(5,1fr)}.riskPair{grid-template-columns:1fr}.riskPair .hero{display:block}#reader{display:block}#reportIndex{position:static;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}#reportIndex h3{display:none}#reportIndex button{width:auto;background:white}}
+@media(max-width:720px){.rail{padding-inline:3px}.rail nav{gap:1px}.rail nav button{font-size:11px;padding-inline:0}.toolbar .actions:has(#export[hidden]) #clear{grid-column:1/-1}.riskPair{gap:0}.riskPair .hero strong{font-size:36px}#factors .shap,.wf{grid-template-columns:34% minmax(0,1fr) 61px;gap:6px;font-size:13px}.wf small,.shap small{font-size:11px}.wf.end strong{padding-right:1px}.paper{padding:12px}.paper table{min-width:490px}.reportTools .actions button{padding:7px 8px;font-size:13px}.legend{gap:8px}.riskPair #bands{font-size:13px}}
+
+
+#adviceCard{scroll-margin-top:100px}
+#adviceCard,#adviceLink{--bg:#e9f5f3;--fg:#005d56}
+#adviceCard[data-level=urgent],#adviceLink[data-level=urgent],#adviceCard[data-level=unknown],#adviceLink[data-level=unknown]{--bg:#fff2db;--fg:#773d05}
+#adviceCard[data-level=emergency],#adviceLink[data-level=emergency]{--bg:#ffebe5;--fg:#8c2511}
+#adviceLink,.adviceLead{margin-top:14px;background:var(--bg);color:var(--fg);border:0;border-radius:10px;padding:12px 16px;text-align:left}
+#adviceLink{font-weight:600}
+.adviceLead{border-left:4px solid var(--fg)}
+.adviceLead strong{font-size:19px}
+.adviceLead p{margin-top:5px}
+.adviceItem{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid #e1ebef}
+.adviceItem p,.adviceSources{white-space:pre-wrap;overflow-wrap:anywhere}
+.adviceSources{font-size:14px;margin-top:10px;line-height:1.9}
+@media(max-width:650px){.adviceItem{display:block}.adviceItem p{margin-top:4px}}
+
+
+.recordCard{scroll-margin-top:100px}
+#qualityBar,.noteTabs,.notePending{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.grade{display:inline-block;border-radius:6px;font-size:13px;font-weight:600;padding:3px 8px}
+.g0{background:#dff5ed;color:#006253}.g1{background:#fff1d5;color:#794005}.g2{background:#ffebe5;color:#892f14}.g3{background:#ebf0f6;color:#41596d}
+#nextNote{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eef6fa;color:#173d57;padding:14px;border-left:4px solid #207488;border-radius:8px;flex-wrap:wrap}
+.noteTabs{padding:4px;border-radius:9px;background:#edf3f6;gap:2px}
+.noteTabs button{flex:1;font-size:14px;font-weight:bold;color:#254358;background:none;border:none;padding:9px 4px}
+.noteTabs button[aria-pressed=true]{background:#006d63;color:white}
+[data-revise],#jumpNotes,#laterNote{font-size:13px;color:#005d55;background:#eff8f6;border:1px solid #b9dcd5;font-weight:600;padding:6px 10px}
+#jumpNotes{margin-top:10px}
+#records .info p{margin:6px 0;color:#213c52}
+#records .info details{margin:0 0 8px;border:none;font-size:13px}
+#records .info button{padding:4px 8px}
+#editNote{width:min(510px,94vw);border:0;border-radius:16px;padding:22px;color:#123249}
+#editNote::backdrop{background:#0a273c88}
+#editQuestion{padding:12px;background:#eaf5f3;margin:14px 0;border-radius:8px;font-weight:bold}
+#noteSources,#noteBody{overflow-wrap:anywhere}
+@media(max-width:550px){.noteTabs button{font-size:12px;min-width:85px}#qualityBar{gap:5px}.grade{padding:3px 5px;font-size:12px}}
+
+</style>
+<aside class="rail"><div class="brand"><i><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></i><div>肺炎智能评估<small>CAP  /  RESEARCH</small></div></div>
+<nav aria-label="工作区"><button data-tab="3" aria-controls="tab3"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>工作台首页</button><button data-tab="0" aria-controls="tab0"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12 M8 12h8 M12 8v8"/></svg>智能问诊</button><button data-tab="1" aria-controls="tab1"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4 M9 2h6v5H9z M7 14h3l2-4 2 7 1-3h2"/></svg>SOFA 评分</button><button data-tab="2" aria-controls="tab2"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg>死亡风险预测</button><button data-tab="4" aria-controls="tab4"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5"/></svg>综合报告</button></nav></aside>
+<header><div><strong id="pageName">工作台首页</strong><span id="caseKind">空白记录</span></div></header>
+<main><div class="row toolbar"><h1 id="caseId">当前病例</h1><div class="actions"><button data-import="all"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M12 3v13 M7 8l5-5 5 5 M3 14v6h18v-6"/></svg>导入病例</button><button id="demo"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M8 3h8 M10 3v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3 M8 14h8"/></svg>载入模拟病例</button><button id="clear"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M3 6h18 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7"/></svg>清空本次记录</button><button id="export" class="go" disabled><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5"/></svg>导出综合 Word</button></div></div><div hidden id="sim" class="warn">正在使用虚构的模拟病例。录入其他病例前请清空本次记录。</div>
+<div id="alert" class="err" hidden role="alert"></div><div id="notice" class="err" hidden role="alert"></div>
+<div id="imported" class="tip" hidden></div><section id="tab3"><div class="cover"><svg class="lungs" viewBox="0 0 380 200" fill="none" aria-hidden="true">
+<defs><linearGradient id="tissue" x2=".8" y2="1"><stop stop-color="#84fff2" stop-opacity=".5"/><stop offset="1" stop-color="#28c8cd" stop-opacity=".08"/></linearGradient><pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#abfff8" opacity=".56"/></pattern></defs>
+<g stroke="#80fff2" opacity=".18"><circle cx="190" cy="98" r="95"/><circle cx="190" cy="98" r="115" stroke-dasharray="2 6"/><path d="M0 106h48l5-7 6 11 8-29 9 44 6-19h40m140 0h34l7-11 7 24 7-43 8 39 5-9h50"/></g><g transform="translate(190 0) scale(1 1)"><path d="M-17 45C-22 10-58 31-75 69S-101 165-83 175C-71 181-51 165-30 161Q-7 157-13 110Z" fill="url(#tissue)" stroke="#8af8eb"/><path d="M-17 45C-22 10-58 31-75 69S-101 165-83 175C-71 181-51 165-30 161Q-7 157-13 110Z" fill="url(#mesh)"/><path d="M0 12V57Q0 66-20 78T-49 116" stroke="#b8fff7" stroke-width="7" stroke-linecap="round"/><g stroke="#a8fff8" stroke-linecap="round"><path stroke-width="3" d="M-30 88L-40 64-34 42M-40 64L-56 54M-49 115L-57 135-75 153M-57 135L-52 156M-40 99L-62 93-76 98"/><path stroke-width="2" d="M-47 110L-70 119-80 136M-39 98L-32 121-23 129M-32 121L-34 148M-59 94L-66 76M-43 70L-55 73-60 66M-70 119L-82 115"/><path stroke-width="1" d="M-46 61L-49 45M-49 113L-45 130-40 134M-75 153L-72 164M-31 138L-24 146M-62 131L-72 132M-38 80L-28 65-31 56M-61 94L-53 83M-61 142L-60 157"/></g></g><g transform="translate(190 0) scale(-1 1)"><path d="M-17 45C-22 10-58 31-75 69S-101 165-83 175C-71 181-51 165-30 161Q-7 157-13 110Z" fill="url(#tissue)" stroke="#8af8eb"/><path d="M-17 45C-22 10-58 31-75 69S-101 165-83 175C-71 181-51 165-30 161Q-7 157-13 110Z" fill="url(#mesh)"/><path d="M0 12V57Q0 66-20 78T-49 116" stroke="#b8fff7" stroke-width="7" stroke-linecap="round"/><g stroke="#a8fff8" stroke-linecap="round"><path stroke-width="3" d="M-30 88L-40 64-34 42M-40 64L-56 54M-49 115L-57 135-75 153M-57 135L-52 156M-40 99L-62 93-76 98"/><path stroke-width="2" d="M-47 110L-70 119-80 136M-39 98L-32 121-23 129M-32 121L-34 148M-59 94L-66 76M-43 70L-55 73-60 66M-70 119L-82 115"/><path stroke-width="1" d="M-46 61L-49 45M-49 113L-45 130-40 134M-75 153L-72 164M-31 138L-24 146M-62 131L-72 132M-38 80L-28 65-31 56M-61 94L-53 83M-61 142L-60 157"/></g></g></svg><div><b>CAP　 /　 成人社区获得性肺炎</b><h2>肺炎智能辅助评估</h2><p>从症状采集到风险预测，三个模块共享本次记录。</p><button id="resume">开始问诊</button></div></div>
+<div class="metrics"><button class="metric m0" data-next="0"><span class="metricTitle"><i><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12 M8 12h8 M12 8v8"/></svg></i>智能辅助问诊<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16 M14 6l6 6-6 6"/></svg></span><strong id="value0">—</strong><span id="hint0">正在核对</span></button><button class="metric m1" data-next="1"><span class="metricTitle"><i><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M9 4H5v17h14V4h-4 M9 2h6v5H9z M7 14h3l2-4 2 7 1-3h2"/></svg></i>SOFA 严重度评分<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16 M14 6l6 6-6 6"/></svg></span><strong id="value1">—</strong><span id="hint1">正在核对</span></button><button class="metric m2" data-next="2"><span class="metricTitle"><i><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></svg></i>28 天死亡风险<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16 M14 6l6 6-6 6"/></svg></span><strong id="value2">—</strong><span id="hint2">正在核对</span></button></div>
+<div class="overview"><article><h2>评估进度</h2><div id="steps"></div></article><article><h2>本次记录</h2><div id="summaryCase"></div><p class="saveTip">页面不自动保存。关闭或刷新前，请将报告导出至本地非同步目录。</p></article></div></section><section id="tab0" hidden>
+<div class="ivColumns">
+<article class="dialogCard">
+<div class="row"><h2>多轮辅助问诊</h2><button class="importLink" data-import="iv">导入问诊</button></div>
+<div class="ivLine"><span id="currentTopic"></span><span class="tag" id="mode">本地问诊</span></div>
+<div id="chat" aria-live="polite"></div><textarea aria-label="问诊回答" id="msg" maxlength="500" rows="3" placeholder="描述症状和持续时间，请勿填写姓名或证件号" autocomplete="off"></textarea>
+<div class="row space"><small>Enter 发送，Shift + Enter 换行</small><div class="actions"><button id="skip">跳过本题</button><button class="go" id="send">发送回答</button></div></div>
+
+<div id="refs" role="status"></div><button id="jumpNotes" hidden>核对问诊记录 ↓</button><button id="adviceLink" hidden></button></article>
+<article id="agentPanel">
+<div class="row"><h2>Agent 工作过程</h2><select id="turnSelect" aria-label="选择查看的问诊轮次"></select></div>
+<div id="traceStatus" role="status"></div>
+<div class="agentTabs" role="group" aria-label="本轮详情"><button data-view="0">执行过程</button><button data-view="1">检索依据</button><button data-view="2">多轮记忆</button></div>
+<div id="traceBody"></div></article></div>
+<article id="adviceCard" hidden>
+<div class="row"><h2>问诊总结与就医建议</h2><span class="tag" id="adviceStage"></span></div>
+<div id="adviceText" aria-live="polite"></div>
+</article><article class="recordCard"><div class="row"><h2>结构化问诊记录</h2><span id="recCount" class="tag"></span></div>
+<div id="recMeter"><i></i></div>
+<div id="qualityBar" aria-live="polite"></div>
+<div id="notePanel" hidden><div id="nextNote"></div><div class="noteTabs" role="group" aria-label="病历视图"><button data-note="raw" aria-pressed="true">患者原始回答</button><button data-note="standard" aria-pressed="false">规范化病历</button><button data-note="summary" aria-pressed="false">医生接诊摘要</button></div></div>
+<div id="records"></div><div id="noteBody" hidden></div><div id="noteSources"></div>
+<div class="row"><div class="actions space"><button id="ivword">问诊 Word</button><button class="go" data-next="1">录入评分指标 →</button></div></div></article></section><section id="tab1" class="layout" hidden>
+<button id="mobileScore"><span id="mobileTotal"></span><span>查看分项 ↓</span></button><div class="scoreForm">
+<article><div class="row"><h2>入组 24 小时内最差值</h2><button class="importLink" data-import="score">导入评分与化验</button></div>
+<div id="scoreFilters" role="group" aria-label="指标筛选"><button data-filter="all">全部</button><button data-filter="missing">缺失</button><button data-filter="abnormal">异常</button><button data-filter="invalid">需修正</button></div>
+<div class="row"><span class="sub" id="progress"></span><div class="actions"><button id="openGroups">全部展开</button><button id="closeGroups">全部收起</button></div></div>
+<p class="sub" id="scoreHint"></p><p id="scoreEmpty" class="tip" hidden></p><div id="labs"></div>
+<div class="row space"><span class="sub">* 为预测必填项，空缺不按零处理。</span><button class="go" data-next="2">查看预测准备情况 →</button></div>
+</article></div>
+<div class="scoreRight"><article class="hero"><div class="row"><div><p>SOFA 总分 · 方案 B</p><strong id="total">—</strong> / 24 分</div><div style="text-align:right"><span id="done" class="accent"></span><p id="pf"></p></div></div><div class="line"><i id="scorebar"></i></div><p id="delta"></p></article>
+<article class="orgPanel"><div class="row"><h2>六大器官系统</h2><span class="sub">每项 0–4 分</span></div>
+<div id="org"></div><p class="sub">展开分项可核对判分依据并定位输入。</p>
+<details><summary>方案 B 规则说明</summary><p id="policy" class="sub space"></p></details><div id="flags" class="tip"></div></article>
+<article class="labPanel"><details><summary>化验结果与参考区间 <span id="labCount"></span></summary><div id="labReport" class="sub"></div></details></article></div></section><section id="tab2" hidden>
+<div class="riskPair"><article class="hero"><div class="row"><div><p>入组后 28 天内死亡概率　·　M4 随机森林</p><strong id="prob">—</strong></div><span class="accent" id="band">待预测</span></div>
+<div class="scale"><i></i><i></i><i></i><b id="needle" hidden></b></div><div class="tick">0<span style="left:25%">25%</span><span style="left:45%">45%</span><span style="left:96%">100%</span></div>
+<div class="tiers"><span>低分组</span><span>中分组</span><span>高分组</span></div><p id="bands"></p><button data-next="4" class="reportLink">综合报告中心 →</button></article><article><div class="row"><h2>预测条件核对</h2><button class="importLink" data-import="risk">导入预测指标</button></div><p id="limit" class="sub"></p>
+<div class="tip" id="ready"></div>
+<label class="check"><input type="checkbox" id="eligible"> 已核实为成人 CAP，入组满 24 小时仍存活，所填数据在该时间窗内可用。</label>
+<label class="check" id="fillbox" hidden><input type="checkbox" id="allow"> 确认使用训练集保存的中位数填补所列缺失化验。</label>
+<div class="actions"><button data-next="1" id="back">返回评分与化验</button><button id="predict" class="go" disabled>计算死亡概率及 SHAP</button></div></article>
+</div>
+<article id="explain">
+<div class="row"><h2>个体 SHAP 解释</h2><div class="riskSwitch" role="group" aria-label="SHAP 图表"><button id="contrib" aria-pressed="true">特征贡献图</button><button id="water" aria-pressed="false">瀑布图</button></div></div>
+<div id="baseline" class="tip"></div><div id="chartArea" hidden>
+<div class="row"><b id="graphTitle"></b><div class="legend"><span class="neg">− 降低预测</span><span class="pos">＋ 提高预测</span>单位为百分点</div></div>
+<div id="factors"></div><div id="cascade" hidden></div>
+<button id="more" class="space" hidden>展开全部 30 项</button></div>
+<p class="sub space">按贡献绝对值排序。贡献反映模型行为，不代表因果关系。填补或截尾后的数值为标准化前的值，分项显示值已舍入。</p></article>
+<article><h2>模型适用范围</h2><p class="sub space">551 条研究记录，20 家医院，按医院分组五折 AUC 0.685。分组仅用于研究展示，不能代替临床评估。新输入不用于训练。</p></article>
+</section>
+<section id="tab4" hidden>
+<article class="reportTools"><div class="row"><h2>综合报告中心</h2><div class="actions"><button id="refreshReport">刷新预览</button><button id="docReport">导出 Word</button><button class="go" id="pdfReport">导出 PDF</button></div></div>
+<p id="reportStatus" role="status"></p><p class="sub">仅供研究。预览按章节排列，导出时重新核验并生成时间戳。请将含敏感信息的报告保存在本地非同步目录。</p></article>
+<div id="reader"><div id="reportIndex" aria-label="报告目录"></div><div id="sheets"></div></div>
+</section></main><dialog id="editNote" aria-labelledby="editTitle">
+<div class="row"><h2 id="editTitle"></h2><button id="cancelEdit">取消</button></div>
+<p id="editQuestion"></p><label>核对后填写此项的完整回答<textarea id="editAnswer" maxlength="500" rows="4" autocomplete="off"></textarea></label>
+<p class="sub">保存后重新核对信息并更新就医提示。原文与更正记录仅在当前页面保留。</p>
+<p id="editError" class="err" role="alert" hidden></p><div class="row space"><button id="unsureEdit">暂不明确</button><button id="saveEdit" class="go">保存并更新</button></div></dialog><dialog id="importDialog" aria-labelledby="importTitle">
+<div class="row"><h2 id="importTitle">导入病例</h2><button id="cancelCase">取消</button></div>
+<p class="sub">文件在本机解析，多条记录每次选择一条。只导入问诊及原始指标，不读取模型输出作为输入。</p>
+<div class="row space"><label>导入范围<select id="scope"><option value="all">整份病例</option><option value="iv">智能问诊</option><option value="score">SOFA 与化验</option><option value="risk">死亡风险输入</option></select></label>
+<div class="actions"><select aria-label="模板格式" id="format"><option value="csv">CSV</option><option value="json">JSON</option></select><button id="template">下载空白模板</button></div></div>
+<label class="check">选择文件 · Excel (.xlsx)、CSV、TSV、JSON 或 TXT
+<input id="caseFile" type="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
+<details id="pasteBox"><summary>或粘贴表格、JSON、问诊文字</summary><textarea id="pasteCase" autocomplete="off" maxlength="120000" rows="4" placeholder="首行写字段名，下面每行一条记录。也可逐行填写“字段：值”，或直接粘贴患者自述。"></textarea><button id="readPaste">预览粘贴内容</button></details>
+<details><summary>字段和单位说明</summary><p class="sub">支持模板中文表头、英文字段键和 T–BD 列名。请按模板单位填写，不换算量纲。AW 填 IMV、NIMV、HFNC、面罩、鼻导管或文丘里。AY 用百分数，例如 50 或 50%。BB、BD 为 0–4 级，BC 为 3–15 分。普通血小板和总胆红素不代替 SOFA 专栏。预测需要原始评分输入，不接受仅有 P/F 和支持标记的派生特征表。首行填写表头，请勿使用公式或合并单元格。仅导入结果值，参考区间请另填。文件上限 5 MB，最多 2000 条。</p></details>
+<div class="grid"><label hidden id="sheetLine">工作表<select id="sheetPick"></select></label><label hidden id="rowLine">选择病例<select id="rowPick"></select></label></div>
+<label class="check" id="mergeLine" hidden><input type="checkbox" id="same"> 我确认是同一病例，仅补充空白字段</label>
+<label class="check"><input type="checkbox" id="training"> 此次导入为演示数据，在报告中标注模拟</label>
+<div class="err" role="alert" id="importError" hidden></div><p id="caseMeta" aria-live="polite"></p><div id="casePreview"></div>
+<div class="row importBottom"><small id="policyImport"></small><button id="acceptCase" class="go" disabled>确认导入</button></div>
+</dialog>
+<script src="/ui.js"></script></html>

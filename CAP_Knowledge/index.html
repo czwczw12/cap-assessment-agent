@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>肺炎医学知识库 · CAP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#183942;font:15px/1.72 "Microsoft YaHei",sans-serif}main,nav{width:min(1110px,92%);margin:auto}header{background:white;border-bottom:1px solid #dfe8ea}nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{min-height:70px}nav b{font-size:18px}small,footer{font-size:13px;color:#546d73}#status{margin-left:auto;color:#006960}.hero{margin-top:26px;background:#103e45;color:white;padding:28px 36px;border-radius:18px;position:relative;overflow:hidden}h1{margin:0;font-size:28px}p{margin:8px 0 14px}.hero p{color:#cde1df}.hero svg{position:absolute;right:26px;top:0;opacity:.4;width:183px;pointer-events:none}form{display:flex;padding:5px;background:white;border-radius:12px;position:relative}input,button{font:inherit;color:inherit}input{min-width:0;flex:1;padding:9px;color:#153238;border:0}button{cursor:pointer;border:1px solid #cddddd;background:white;color:#26545b;padding:6px 14px;border-radius:9px}button:hover{border-color:#039487;color:#007065}button.active,form button{background:#007468;color:white;border-color:#007468}form button{padding:8px 24px}.hero .row{margin-top:14px;gap:7px}.hero .row button{background:none;border:1px solid #649296;color:#f0ffff;font-size:13px}#filters{margin:22px 0 14px;gap:8px}#result{color:#49656d;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}article{background:white;border-radius:14px;padding:22px 24px;border:1px solid #dce6e6;display:flex;flex-direction:column}h2{font-size:18px;line-height:1.5;margin:0}span{display:inline-block;padding:2px 8px;border-radius:5px;color:#00766c;background:#e4f5f0;font-size:13px}article p{flex:1}aside{padding:11px 14px;background:#f2f7f7;border-left:3px solid #269281;border-radius:3px 7px 7px 3px}a{color:#326573;font-size:13px;margin-top:15px;text-decoration:underline;text-underline-offset:4px}footer{padding:20px 0}.alert{background:#ffeadf;color:#8a3516;padding:12px;border-radius:9px}#safety{font-size:14px;margin:14px 0;color:#854224}#result.alert{color:#8a3516}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:18px}.hero svg{display:none}nav{gap:6px;padding:10px 0}nav b{font-size:16px}h1{font-size:22px}form button{padding:7px 12px}#status{font-size:12px}article{padding:16px}button{padding:6px 9px}}
+</style>
+<header><nav><svg width="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#007468"/><path d="M4 21H13L17 11L23 30L27 21H36" fill="none" stroke="white" stroke-width="2.6"/></svg><b>肺炎医学知识库</b><small id="status">正在读取本地索引</small></nav></header>
+<main><div class="hero"><svg viewBox="0 0 200 140" fill="none" stroke="#aeebd5" stroke-width="2.2"><path d="M96 8V54L76 74M105 8V54L126 74M85 42C72 12 23 61 22 109Q22 139 77 111Q95 104 85 42ZM116 42C129 12 178 61 179 109Q179 139 124 111Q106 104 116 42Z"/><path d="M76 74L44 86M76 74L66 56M76 74L65 99M126 74L157 87M126 74L134 57M126 74L137 100"/></svg>
+<h1>成人社区获得性肺炎</h1><p>查找问诊要点、追问示例和指南出处。仅供学习，请勿输入患者身份信息。</p>
+<form id="form"><input id="q" autocomplete="off" aria-label="检索问题" placeholder="例如，老年人不发烧也可能有肺炎吗？" maxlength="400"><button id="submit">检索</button></form>
+<div class="row" id="examples"></div></div>
+<div id="safety">严重呼吸困难、口唇发青、咳血或突然意识混乱时，请立即联系当地急救服务，不要等待检索。</div>
+<div class="row" id="filters"></div><div id="result" role="status"></div><div class="grid" id="cards"></div>
+<footer>教学检索工具，不能用于排除急症、确诊或开药。内容为中文要点整理，追问示例由项目编写。检索在本机运行，点击原文链接才访问外部网站。</footer></main>
+<script>
+const $=s=>document.getElementById(s)
+function el(tag,parent,t='',c=''){let a=document.createElement(tag);a.textContent=t;a.className=c;parent.append(a);return a}
+let data=[],seq=0
+function render(d){$('cards').replaceChildren()
+for(let x of d){let a=el('article',$('cards')),h=el('div',a,'','row');el('span',h,x.category+' · '+x.id);el('h2',h,x.title);el('p',a,x.body);el('aside',a,x.ask)
+let link=el('a',a,x.source.name+' · '+x.section+' ↗');link.href=x.source.url;link.target='_blank';link.rel='noreferrer'}}
+function show(cat,b){seq++;$('q').value='';$('result').className='';$('submit').disabled=false
+for(let x of $('filters').children)x.classList.toggle('active',x===b)
+let d=data.filter(x=>cat==='全部'||cat===x.category);$('result').textContent=cat+' · '+d.length+' 条要点';render(d)}
+async function search(q){if(!q.trim())return $('filters').firstChild.click()
+let id=++seq;$('submit').disabled=true;$('result').className='';$('result').textContent='正在本机检索，首次加载模型可能需要等待…';render([])
+for(let x of $('filters').children)x.classList.remove('active')
+try{let r=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})});let d=await r.json()
+if(id!==seq)return
+let notes={hybrid:'BGE-M3 语义与关键词检索',keyword:'向量服务不可用，已切换到关键词检索',urgent:'紧急表现相关资料 · 如正在发生，请立即联系当地急救服务',out_of_scope:'超出知识库范围，暂不提供儿童诊疗或处方建议。'}
+$('result').textContent=notes[d.mode]+(d.items.length?' · '+d.items.length+' 条':d.mode==='out_of_scope'?'':' · 未找到可靠匹配，请尝试换个说法。')
+$('result').className=d.mode==='urgent'?'alert':'';render(d.items)}
+catch{if(id===seq)$('result').textContent='本地服务未响应，请检查启动窗口。'}finally{if(id===seq)$('submit').disabled=false}}
+$('form').onsubmit=e=>{e.preventDefault();search($('q').value)}
+fetch('/api/info').then(r=>r.json()).then(d=>{data=d.cards;$('status').textContent='本地索引 '+d.indexed+' 条　·　'+d.sources+' 份来源'
+for(let s of ['老人没发烧但精神差','PCT低能排除细菌感染吗','出院后复查胸片'])el('button',$('examples'),s).onclick=()=>{$('q').value=s;search(s)}
+for(let t of ['全部','问诊','病史','检查','就医','复评']){let b=el('button',$('filters'),t);b.onclick=()=>show(t,b)}
+$('filters').firstChild.click()})
+</script></html>

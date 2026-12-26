@@ -1,0 +1,658 @@
+{
+  "version": "v1",
+  "scope": "CAP571,T:BD",
+  "units_policy": "原表明示优先，其他按用户约定采用国内常用检验单位。仅限本研究，不自动转换文件。",
+  "fields": {
+    "crp": {
+      "column": "T",
+      "name": "超敏CRP",
+      "group": "炎症指标",
+      "source_cell": "T2",
+      "kind": "数值",
+      "unit": "mg/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "表头为超敏CRP，保留检测方法，不默认等同普通CRP。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "pct": {
+      "column": "U",
+      "name": "PCT",
+      "group": "炎症指标",
+      "source_cell": "U2",
+      "kind": "数值",
+      "unit": "ng/mL",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按ng/mL读取，100按原值保留，不推断为上限。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "ferritin": {
+      "column": "V",
+      "name": "铁蛋白",
+      "group": "炎症指标",
+      "source_cell": "V2",
+      "kind": "数值",
+      "unit": "ng/mL",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "255个NA，另2个大于号值保留下界，不能当成等值。极端值保留。",
+      "na_policy": "NA或空白→缺失，零值保留",
+      "censoring": "原始＞数值保留下界，禁止作为精确值"
+    },
+    "d_dimer": {
+      "column": "W",
+      "name": "D二聚体",
+      "group": "凝血功能",
+      "source_cell": "W2",
+      "kind": "数值",
+      "unit": "µg/L",
+      "unit_basis": "表头明示",
+      "role": "化验背景",
+      "note": "表头ug/L。FEU或DDU未写明，不能按同一标准跨中心比较。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "aptt": {
+      "column": "X",
+      "name": "APTT",
+      "group": "凝血功能",
+      "source_cell": "X2",
+      "kind": "数值",
+      "unit": "s",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按秒读取，不能混入比率。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "pt": {
+      "column": "Y",
+      "name": "PT",
+      "group": "凝血功能",
+      "source_cell": "Y2",
+      "kind": "数值",
+      "unit": "s",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按秒读取，不按INR读取。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "wbc": {
+      "column": "Z",
+      "name": "白细胞",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "Z2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "绝对计数。与AA–AE合计的差异仅标记，不覆盖。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "monocytes": {
+      "column": "AA",
+      "name": "单核细胞",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AA2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按绝对计数读取，不用百分比。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "lymphocytes": {
+      "column": "AB",
+      "name": "淋巴细胞",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AB2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按绝对计数读取，不用百分比。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "neutrophils": {
+      "column": "AC",
+      "name": "中性粒细胞",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AC2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按绝对计数读取，不用百分比。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "eosinophils": {
+      "column": "AD",
+      "name": "嗜酸细胞",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AD2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按绝对计数读取，不用百分比。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "basophils": {
+      "column": "AE",
+      "name": "嗜碱细胞",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AE2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按绝对计数读取，不用百分比。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "platelets": {
+      "column": "AF",
+      "name": "血小板",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AF2",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "血常规列，与AZ分开保存，不能自动互补。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "hematocrit": {
+      "column": "AG",
+      "name": "红细胞压积",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AG2",
+      "kind": "数值",
+      "unit": "%",
+      "unit_basis": "表头明示",
+      "role": "化验背景",
+      "note": "按原表百分数保存，不自动乘100。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "hemoglobin": {
+      "column": "AH",
+      "name": "血红蛋白",
+      "group": "全血细胞计数及五分类",
+      "source_cell": "AH2",
+      "kind": "数值",
+      "unit": "g/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按g/L读取。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "bun": {
+      "column": "AI",
+      "name": "尿素氮",
+      "group": "肾功能",
+      "source_cell": "AI2",
+      "kind": "数值",
+      "unit": "mmol/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "血尿素氮，按mmol/L读取，不与尿素质量浓度直接互换。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "creatinine": {
+      "column": "AJ",
+      "name": "肌酐",
+      "group": "肾功能",
+      "source_cell": "AJ2",
+      "kind": "数值",
+      "unit": "µmol/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "血肌酐不能替代BD。原表未给连续尿量及该时窗最差肌酐。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "uric_acid": {
+      "column": "AK",
+      "name": "尿酸",
+      "group": "肾功能",
+      "source_cell": "AK2",
+      "kind": "数值",
+      "unit": "µmol/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "尿酸，不是尿素氮。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "albumin": {
+      "column": "AL",
+      "name": "白蛋白",
+      "group": "肝功能",
+      "source_cell": "AL2",
+      "kind": "数值",
+      "unit": "g/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "白蛋白，使用质量浓度。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "total_bile_acids": {
+      "column": "AM",
+      "name": "总胆汁酸",
+      "group": "肝功能",
+      "source_cell": "AM2",
+      "kind": "数值",
+      "unit": "µmol/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "110个NA，不作正常值填补。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "bilirubin_total": {
+      "column": "AN",
+      "name": "总胆红素",
+      "group": "肝功能",
+      "source_cell": "AN2",
+      "kind": "数值",
+      "unit": "µmol/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "与BA分列，通用生化值不替代SOFA专列。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "bilirubin_direct": {
+      "column": "AO",
+      "name": "直接胆红素",
+      "group": "肝功能",
+      "source_cell": "AO2",
+      "kind": "数值",
+      "unit": "µmol/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "直接胆红素不能替代总胆红素。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "alt": {
+      "column": "AP",
+      "name": "ALT",
+      "group": "肝功能",
+      "source_cell": "AP2",
+      "kind": "数值",
+      "unit": "U/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按酶活性单位读取，极端值不截断。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "ast": {
+      "column": "AQ",
+      "name": "AST",
+      "group": "肝功能",
+      "source_cell": "AQ2",
+      "kind": "数值",
+      "unit": "U/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按酶活性单位读取，极端值不截断。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "ggt": {
+      "column": "AR",
+      "name": "谷氨酰转肽酶",
+      "group": "肝功能",
+      "source_cell": "AR2",
+      "kind": "数值",
+      "unit": "U/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按酶活性单位读取，极端值不截断。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "alp": {
+      "column": "AS",
+      "name": "碱性磷酸酶",
+      "group": "肝功能",
+      "source_cell": "AS2",
+      "kind": "数值",
+      "unit": "U/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按酶活性单位读取，极端值不截断。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "ldh": {
+      "column": "AT",
+      "name": "LDH",
+      "group": "肝功能",
+      "source_cell": "AT2",
+      "kind": "数值",
+      "unit": "U/L",
+      "unit_basis": "项目默认",
+      "role": "化验背景",
+      "note": "按酶活性单位读取，极端值不截断。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "sofa_24h": {
+      "column": "AU",
+      "name": "SOFA总分",
+      "group": "AU–BD评分及分项",
+      "source_cell": "AU1",
+      "kind": "整数分",
+      "unit": "分",
+      "unit_basis": "评分或类别",
+      "role": "原分对照",
+      "note": "医院记录总分，只作对照，不作复算输入。版本待核。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "apache_ii_24h": {
+      "column": "AV",
+      "name": "APACHE-II总分",
+      "group": "AU–BD评分及分项",
+      "source_cell": "AV1",
+      "kind": "整数分",
+      "unit": "分",
+      "unit_basis": "评分或类别",
+      "role": "独立展示",
+      "note": "独立评分，不属于SOFA，不加总。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "respiratory_support": {
+      "column": "AW",
+      "name": "呼吸支持方式",
+      "group": "AU–BD评分及分项",
+      "source_cell": "AW3",
+      "kind": "枚举",
+      "unit": "类别",
+      "unit_basis": "评分或类别",
+      "role": "呼吸支持",
+      "note": "按代码和名称联合映射。原码4有两种设备，禁止只取数字。",
+      "na_policy": "NA或空白→缺失，零值保留",
+      "values": {
+        "1. IMV": "IMV",
+        "2. NIMV": "NIMV",
+        "3. HFNC": "HFNC",
+        "4. 面罩": "mask",
+        "4. 鼻导管": "nasal_cannula",
+        "5. 文丘里": "venturi"
+      }
+    },
+    "pao2": {
+      "column": "AX",
+      "name": "PaO2",
+      "group": "AU–BD评分及分项",
+      "source_cell": "AX3",
+      "kind": "数值",
+      "unit": "mmHg",
+      "unit_basis": "项目默认",
+      "role": "呼吸",
+      "note": "按动脉血mmHg读取，若外部数据为kPa须先转换。不可用SpO₂代替。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "fio2": {
+      "column": "AY",
+      "name": "FiO2",
+      "group": "AU–BD评分及分项",
+      "source_cell": "AY3",
+      "kind": "数值",
+      "unit": "%",
+      "unit_basis": "项目默认",
+      "role": "呼吸",
+      "note": "原始量级21–100，按百分数读取。按项目约定除以100一次，并核对与AX同时。",
+      "na_policy": "NA或空白→缺失，零值保留",
+      "ratio_divisor": 100
+    },
+    "platelets_sofa": {
+      "column": "AZ",
+      "name": "SOFA血小板",
+      "group": "AU–BD评分及分项",
+      "source_cell": "AZ3",
+      "kind": "数值",
+      "unit": "10⁹/L",
+      "unit_basis": "项目默认",
+      "role": "凝血",
+      "note": "SOFA凝血专列，与AF分列，保留原时窗。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "bilirubin_sofa": {
+      "column": "BA",
+      "name": "SOFA总胆红素",
+      "group": "AU–BD评分及分项",
+      "source_cell": "BA3",
+      "kind": "数值",
+      "unit": "µmol/L",
+      "unit_basis": "项目默认",
+      "role": "肝脏",
+      "note": "SOFA肝脏专列，按µmol/L读取，外部mg/dL数据须先转换。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "circulation_grade": {
+      "column": "BB",
+      "name": "循环分级",
+      "group": "AU–BD评分及分项",
+      "source_cell": "BB3",
+      "kind": "整数等级",
+      "unit": "等级",
+      "unit_basis": "评分或类别",
+      "role": "循环原等级",
+      "note": "原分级0–4。缺MAP、连续给药剂量和持续时间，不能独立还原。",
+      "na_policy": "NA或空白→缺失，零值保留",
+      "values": {
+        "0. MAP大于70": 0,
+        "1. MAP小于70（未使用血管活性药物）": 1,
+        "2. 多巴胺剂量≤5ug/kg/min或使用任意剂量的多巴酚丁胺": 2,
+        "2. 多巴胺剂量≤5ug/kg/min或使用任意剂量的多巴酚丁胺 ": 2,
+        "3. 多巴胺＞5或肾上腺素≤0.1或去甲≤0.1": 3,
+        "4. 多巴胺＞15或去甲＞0.1或肾上腺素＞0.1": 4
+      }
+    },
+    "gcs": {
+      "column": "BC",
+      "name": "GCS",
+      "group": "AU–BD评分及分项",
+      "source_cell": "BC3",
+      "kind": "整数分",
+      "unit": "分",
+      "unit_basis": "评分或类别",
+      "role": "神经",
+      "note": "GCS原分3–15。镇静、插管时的评定或估计方法须核实。",
+      "na_policy": "NA或空白→缺失，零值保留"
+    },
+    "renal_grade": {
+      "column": "BD",
+      "name": "肾脏分级",
+      "group": "AU–BD评分及分项",
+      "source_cell": "BD3",
+      "kind": "整数等级",
+      "unit": "等级",
+      "unit_basis": "评分或类别",
+      "role": "肾脏原等级",
+      "note": "原分级0–4，原码0出现两种阈值。无原始尿量，保留等级并单列歧义。",
+      "na_policy": "NA或空白→缺失，零值保留",
+      "values": {
+        "0. 肌酐＜110": 0,
+        "0.肌酐下于100": 0,
+        "1. 肌酐110-170": 1,
+        "2. 肌酐171-299": 2,
+        "3. 肌酐300-440或尿量<500/天": 3,
+        "4. 肌酐大于440或尿量<200/天": 4
+      }
+    }
+  },
+  "sofa": {
+    "hospital_version": null,
+    "reference": "traditional SOFA",
+    "status": "research_only",
+    "window": "入组24小时内最差",
+    "reference_total": "AU",
+    "exclude": "AV",
+    "support_scenarios": {
+      "A": [
+        "IMV",
+        "NIMV"
+      ],
+      "B": [
+        "IMV",
+        "NIMV",
+        "HFNC"
+      ]
+    },
+    "rules": [
+      {
+        "系统": "呼吸",
+        "输入": "AW、AX、AY",
+        "0分": "P/F ≥400",
+        "1分": "300≤P/F<400",
+        "2分": "P/F<300，未满足更高等级",
+        "3分": "P/F<200且有支持",
+        "4分": "P/F<100且有支持",
+        "前提与限制": "P/F按mmHg计。支持类型不明且影响分级时不判定。"
+      },
+      {
+        "系统": "凝血",
+        "输入": "AZ",
+        "0分": "≥150",
+        "1分": "100至不足150",
+        "2分": "50至不足100",
+        "3分": "20至不足50",
+        "4分": "<20",
+        "前提与限制": "候选单位10⁹/L，仅取SOFA血小板。"
+      },
+      {
+        "系统": "肝脏",
+        "输入": "BA",
+        "0分": "<20",
+        "1分": "20至不足33",
+        "2分": "33至不足102",
+        "3分": "102至204",
+        "4分": ">204",
+        "前提与限制": "仅为µmol/L候选口径，保留小数。204的等号及换算规则待核。"
+      },
+      {
+        "系统": "循环",
+        "输入": "BB",
+        "0分": "原码0",
+        "1分": "原码1",
+        "2分": "原码2",
+        "3分": "原码3",
+        "4分": "原码4",
+        "前提与限制": "沿用原始前缀，详见编码表。MAP恰好70、药量单位及时长未核实。"
+      },
+      {
+        "系统": "神经",
+        "输入": "BC",
+        "0分": "15",
+        "1分": "13–14",
+        "2分": "10–12",
+        "3分": "6–9",
+        "4分": "3–5",
+        "前提与限制": "仅限可解释的GCS原分，缺失不按15。"
+      },
+      {
+        "系统": "肾脏",
+        "输入": "BD",
+        "0分": "原码0",
+        "1分": "原码1",
+        "2分": "原码2",
+        "3分": "原码3",
+        "4分": "原码4",
+        "前提与限制": "沿用原始前缀。缺乏同窗肌酐和尿量，不自行补算。"
+      }
+    ],
+    "notes": {
+      "版本": "原始列只写SOFA。标签结构与传统SOFA相符，按传统版建立研究规则候选，不认定医院已正式确认版本，不套用SOFA-2。",
+      "时间": "AU为入组24小时SOFA。AW–BD表头为入组时SOFA（24小时内最差）。仅解释该时间窗，不回填到入组即刻。AV是APACHE II。",
+      "支持口径": "场景A只将IMV、NIMV视为支持。场景B另含HFNC。鼻导管、面罩和文丘里在两种场景中均不计。两套均为研究假设。",
+      "分值": "P/F = PaO₂ ÷ (FiO₂百分数 / 100)。同窗分项按最差等级，匹配多档时取最高档。六项各0–4分，齐全才合计0–24，缺失不补零。",
+      "限制": "BB和BD直接用原有等级，无法从未采集的剂量、持续时间、尿量重新独立验证。BC按原记录，不对镇静状态作推断。",
+      "解释": "AU只用于比对，不反推分项。总分差异不是数据错误，不能按匹配率选择医院版本。不能用SOFA直接给出肺炎轻、中、重或死亡概率。"
+    },
+    "automatic_clinical_use": false,
+    "parameters": {
+      "aggregate": "sum_if_all_six_available",
+      "range": [
+        0,
+        24
+      ],
+      "respiratory": {
+        "numerator": "pao2",
+        "denominator": "fio2",
+        "scale": 100,
+        "unit": "mmHg",
+        "lt": [
+          400,
+          300,
+          200,
+          100
+        ],
+        "require_support_for_scores": [
+          3,
+          4
+        ]
+      },
+      "coagulation": {
+        "key": "platelets_sofa",
+        "lt": [
+          150,
+          100,
+          50,
+          20
+        ]
+      },
+      "liver": {
+        "key": "bilirubin_sofa",
+        "ge": [
+          20,
+          33,
+          102
+        ],
+        "gt": [
+          204
+        ]
+      },
+      "cardiovascular": {
+        "key": "circulation_grade",
+        "use_recorded": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "neurologic": {
+        "key": "gcs",
+        "valid_integer_range": [
+          3,
+          15
+        ],
+        "lt": [
+          15,
+          13,
+          10,
+          6
+        ]
+      },
+      "renal": {
+        "key": "renal_grade",
+        "use_recorded": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "parameters_note": "lt、ge、gt分别为小于、大于等于、大于。累计满足的阈值个数。呼吸分项需另应用支持条件，不确定且影响得分时标记待定。仅用于规则核查。"
+  },
+  "references": [
+    [
+      "传统 SOFA 的计算及评估注意事项，表 1",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6880479/"
+    ],
+    [
+      "传统 SOFA 的分项与边界对照，表 1",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5418298/"
+    ],
+    [
+      "SOFA-2 版本辨识，JAMA 2025",
+      "https://cdn.jamanetwork.com/article-minimal/2840822"
+    ]
+  ]
+}
